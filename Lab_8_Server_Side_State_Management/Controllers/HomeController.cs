@@ -1,32 +1,34 @@
-using System.Diagnostics;
-using Lab_8_Server_Side_State_Management.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http; // for Session GetInt32/SetInt32
 
-namespace Lab_8_Server_Side_State_Management.Controllers
+namespace StateManagementDemo.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
-
-        public HomeController(ILogger<HomeController> logger)
-        {
-            _logger = logger;
-        }
-
         public IActionResult Index()
         {
+            // Get current count (or 0), then increment and save back to Session
+            int visitCount = HttpContext.Session.GetInt32("VisitCount") ?? 0;
+            visitCount++;
+            HttpContext.Session.SetInt32("VisitCount", visitCount);
+
+            // One-time message with TempData (only on first visit)
+            if (visitCount == 1)
+            {
+                TempData["WelcomeMessage"] = "Welcome! This is your first visit.";
+            }
+
+            ViewBag.VisitCount = visitCount;
             return View();
         }
 
-        public IActionResult Privacy()
+        // (Optional) Reset endpoint to clear the session and demo again
+        [HttpPost]
+        public IActionResult Reset()
         {
-            return View();
-        }
-
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            HttpContext.Session.Clear();
+            TempData["WelcomeMessage"] = "Session reset! This will show once.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

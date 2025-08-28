@@ -1,22 +1,30 @@
+using System; // for TimeSpan
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// 1) MVC
 builder.Services.AddControllersWithViews();
 
-var app = builder.Build();
+// 2) A session store (in-memory for demo)
+builder.Services.AddDistributedMemoryCache();
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+// 3) Session configuration
+builder.Services.AddSession(options =>
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
-}
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true; // needed for GDPR scenarios
+});
+
+var app = builder.Build();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+// IMPORTANT: Session must be before endpoints
+app.UseSession();
 
 app.UseAuthorization();
 
