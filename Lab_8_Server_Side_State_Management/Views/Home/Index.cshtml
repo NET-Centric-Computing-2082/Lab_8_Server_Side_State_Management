@@ -1,8 +1,18 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿﻿@{
+ViewData["Title"] = "Home Page";
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <h1 class="display-4">Server-Side State Management</h1>
+
+    <!-- TempData message (shown only once) -->
+    @if (TempData["WelcomeMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["WelcomeMessage"]
+        </div>
+    }
+
+    <!-- Session Visit Count -->
+    <p>You have visited this page <strong>@ViewBag.VisitCount</strong> times in this session.</p>
 </div>
